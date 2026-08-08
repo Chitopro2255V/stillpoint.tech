@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stillpoint — Technology that respects human rhythm</title>
+<script>
+  // Set theme immediately to prevent flash — runs before CSS renders
+  (function(){
+    const saved = localStorage.getItem('stillpoint-theme');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const theme = saved || (prefersDark ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', theme);
+  })();
+</script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          linen: '#F2EBDB', 'linen-deep': '#E8DFC9', sand: '#E0D5BD',
+          sage: '#9CAF93', 'sage-deep': '#6B7F65',
+          terracotta: '#B86B4B', 'terracotta-deep': '#9A5536',
+          dusk: '#C99A9A', ink: '#2B2A26', 'ink-soft': '#57534A', 'ink-faint': '#8A857A',
+        },
+        fontFamily: { fraunces: ['Fraunces', 'serif'], newsreader: ['Newsreader', 'serif'] }
+      }
+    }
+  }
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400&family=Newsreader:ital,opsz,wght@0,6..72,200;0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300&display=swap" rel="stylesheet">
+<style>
+  /* ====== THEME VARIABLE DEFINITIONS ====== */
+  :root{
+    --bg:#F2EBDB; --bg-deep:#E8DFC9; --surface:#E0D5BD;
+    --ink:#2B2A26; --ink-soft:#57534A; --ink-faint:#8A857A;
+    --terracotta:#B86B4B; --terracotta-deep:#9A5536;
+    --sage:#9CAF93; --sage-deep:#6B7F65;
+    --dusk:#C99A9A; --sand:#E0D5BD;
+    --border:rgba(43,42,38,0.12);
+    --border-soft:rgba(43,42,38,0.06);
+    --border-strong:rgba(43,42,38,0.22);
+    --nav-bg:rgba(242,235,219,0.72);
+    --accent-bg:rgba(184,107,75,0.05);
+    --accent-bg-hover:rgba(184,107,75,0.04);
+    --sage-bg:rgba(156,175,147,0.12);
+    --success-bg:rgba(156,175,147,0.12);
+    --sunbeam-a:rgba(255,235,200,0.18);
+    --sunbeam-b:rgba(255,235,200,0.28);
+    --canvas-bg:#F2EBDB;
+    --canvas-fade:rgba(242,235,219,0.05);
+    --canvas-glow:184,107,75;
+    --canvas-glow-2:201,154,154;
+    --noise-blend:multiply;
+    --noise-opacity:0.45;
+    color-scheme:light;
+  }
+
+  [data-theme="dark"]{
+    --bg:#1C1A17; --bg-deep:#232120; --surface:#2A2724;
+    --ink:#E8DFC9; --ink-soft:#B5A88A; --ink-faint:#7A7464;
+    --terracotta:#C97A5A; --terracotta-deep:#E89A78;
+    --sage:#A8C09C; --sage-deep:#8FA885;
+    --dusk:#D4A8A8; --sand:#3A3530;
+    --border:rgba(232,223,201,0.12);
+    --border-soft:rgba(232,223,201,0.06);
+    --border-strong:rgba(232,223,201,0.22);
+    --nav-bg:rgba(28,26,23,0.82);
+    --accent-bg:rgba(201,122,90,0.10);
+    --accent-bg-hover:rgba(201,122,90,0.06);
+    --sage-bg:rgba(168,192,156,0.12);
+    --success-bg:rgba(168,192,156,0.10);
+    --sunbeam-a:rgba(255,220,180,0.05);
+    --sunbeam-b:rgba(255,220,180,0.09);
+    --canvas-bg:#1C1A17;
+    --canvas-fade:rgba(28,26,23,0.05);
+    --canvas-glow:217,138,98;
+    --canvas-glow-2:212,168,168;
+    --noise-blend:screen;
+    --noise-opacity:0.07;
+    color-scheme:dark;
+  }
+
+  /* ====== BASE ====== */
+  *{ -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    font-family:'Newsreader',serif; background-color:var(--bg); color:var(--ink);
+    font-weight:300; line-height:1.75; overflow-x:hidden; position:relative;
+    font-optical-sizing:auto;
+    transition:background-color 600ms ease, color 600ms ease;
+  }
+
+  /* Paper texture overlay */
+  body::after{
+    content:''; position:fixed; inset:0; pointer-events:none; z-index:100; opacity:var(--noise-opacity);
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='250' height='250'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.15 0 0 0 0 0.13 0 0 0 0 0.1 0 0 0 0.13 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    mix-blend-mode:var(--noise-blend);
+    transition:opacity 600ms ease;
+  }
+  [data-theme="dark"] body::after{
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='250' height='250'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.92 0 0 0 0 0.87 0 0 0 0 0.78 0 0 0 0.15 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+
+  .font-fraunces{ font-family:'Fraunces',serif; font-optical-sizing:auto; font-feature-settings:'ss01'; }
+  .font-newsreader{ font-family:'Newsreader',serif; }
+  ::selection{ background:var(--terracotta); color:var(--bg); }
+
+  /* ====== EYEBROW ====== */
+  .eyebrow{
+    font-size:0.7rem; letter-spacing:0.2em; text-transform:uppercase;
+    color:var(--ink-faint); font-weight:400;
+    display:inline-flex; align-items:center; gap:0.75rem;
+    font-family:'Newsreader',serif;
+  }
+  .eyebrow::before{ content:''; width:28px; height:1px; background:var(--ink-faint); display:inline-block; transition:background-color 600ms ease; }
+
+  /* ====== CTA ====== */
+  .cta-primary{
+    display:inline-flex; align-items:center; gap:0.625rem;
+    font-family:'Fraunces',serif; font-size:1.1rem; color:var(--terracotta-deep);
+    position:relative; padding-bottom:4px; cursor:pointer;
+    transition:color 300ms ease; background:none; border:none; font-weight:400;
+  }
+  .cta-primary::after{
+    content:''; position:absolute; bottom:0; left:0; width:100%; height:1px;
+    background:currentColor; transform-origin:left;
+    transition:transform 500ms cubic-bezier(0.22,1,0.36,1);
+  }
+  .cta-primary:hover::after{ transform:scaleX(1.04); }
+  .cta-primary .arrow{ transition:transform 500ms cubic-bezier(0.22,1,0.36,1); display:inline-block; }
+  .cta-primary:hover .arrow{ transform:translateX(8px); }
+
+  /* ====== FADE UP ====== */
+  .fade-up{
+    opacity:0; transform:translateY(28px);
+    transition:opacity 700ms cubic-bezier(0.22,1,0.36,1), transform 700ms cubic-bezier(0.22,1,0.36,1);
+    will-change:opacity,transform;
+  }
+  .fade-up.in-view{ opacity:1; transform:translateY(0); }
+  .fade-up.delay-1{ transition-delay:120ms; }
+  .fade-up.delay-2{ transition-delay:240ms; }
+  .fade-up.delay-3{ transition-delay:360ms; }
+  .fade-up.delay-4{ transition-delay:480ms; }
+
+  /* ====== SUNBEAM ====== */
+  .sunbeam{
+    position:absolute; inset:0; pointer-events:none; z-index:1;
+    background:linear-gradient(115deg, transparent 30%, var(--sunbeam-a) 48%, var(--sunbeam-b) 52%, transparent 70%);
+    transition:background 600ms ease;
+  }
+
+  /* ====== CANVAS ====== */
+  #hero-canvas{ width:100%; height:100%; display:block; }
+  .hero-canvas-container{ position:relative; aspect-ratio:4/5; max-height:72vh; }
+  @media (max-width:768px){
+    .hero-canvas-container{ aspect-ratio:3/2; max-height:340px; margin-top:2rem; }
+  }
+
+  /* ====== KEN BURNS ====== */
+  .kb-wrap{ overflow:hidden; position:relative; border-radius:2px; background:var(--surface); }
+  .kb-wrap img{
+    width:100%; height:100%; object-fit:cover; display:block;
+    transition:transform 8s cubic-bezier(0.22,1,0.36,1), filter 600ms ease;
+    will-change:transform;
+  }
+  .kb-wrap:hover img{ transform:scale(1.08); }
+  [data-theme="dark"] .kb-wrap img{ filter:brightness(0.88) contrast(0.95); }
+
+  /* ====== MATURITY DOTS ====== */
+  .maturity-dot{ display:inline-block; width:11px; height:11px; border-radius:50%; flex-shrink:0; }
+  .maturity-dot.concept{ background:transparent; border:1px dashed var(--ink-faint); }
+  .maturity-dot.progress{ background:linear-gradient(90deg,var(--terracotta) 50%,transparent 50%); border:1px solid var(--terracotta); }
+  .maturity-dot.testing{ background:var(--terracotta); box-shadow:0 0 0 4px var(--accent-bg); }
+  .maturity-dot.released{ background:var(--sage-deep); }
+
+  /* ====== ROADMAP ====== */
+  .roadmap-row{ border-top:1px solid var(--border); transition:border-color 600ms ease; }
+  .roadmap-row:last-child{ border-bottom:1px solid var(--border); }
+  .roadmap-trigger{ width:100%; text-align:left; cursor:pointer; transition:background 300ms ease; background:transparent; border:none; font-family:inherit; }
+  .roadmap-trigger:hover{ background:var(--accent-bg-hover); }
+  .roadmap-detail{ max-height:0; overflow:hidden; transition:max-height 700ms cubic-bezier(0.22,1,0.36,1); }
+  .roadmap-plus{ transition:transform 400ms ease; display:inline-block; }
+  .roadmap-row[data-expanded="true"] .roadmap-plus{ transform:rotate(45deg); }
+
+  /* ====== TEAM QUOTE ====== */
+  .team-card{ cursor:default; }
+  .quote{ min-height:7rem; font-style:italic; color:var(--ink-soft); position:relative; line-height:1.7; transition:color 600ms ease; }
+  .quote-text{ display:inline; }
+  .quote-cursor{
+    display:inline-block; width:2px; height:1.1em; background:var(--terracotta);
+    vertical-align:text-bottom; margin-left:2px; animation:blink 0.9s infinite; position:relative; top:2px;
+  }
+  @keyframes blink{ 0%,50%{opacity:1;} 51%,100%{opacity:0;} }
+  .quote-placeholder{ color:var(--ink-faint); font-style:italic; font-size:0.875rem; opacity:0.75; transition:color 600ms ease; }
+
+  /* ====== TOGGLES (sound + theme) ====== */
+  .pill-toggle{
+    display:inline-flex; align-items:center; gap:0.5rem;
+    padding:0.5rem 0.875rem; border-radius:999px;
+    border:1px solid var(--border); background:var(--accent-bg-hover);
+    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    font-size:0.75rem; color:var(--ink-soft); cursor:pointer;
+    transition:all 300ms ease; font-family:'Newsreader',serif;
+    white-space:nowrap;
+  }
+  .pill-toggle:hover{ border-color:var(--terracotta); color:var(--terracotta-deep); }
+  .pill-toggle.active{ border-color:var(--terracotta); color:var(--terracotta-deep); background:var(--accent-bg); }
+  .pill-toggle svg{ width:14px; height:14px; flex-shrink:0; }
+
+  .sound-dot{ width:6px; height:6px; border-radius:50%; background:var(--ink-faint); transition:background 300ms ease; }
+  .pill-toggle.active .sound-dot{ background:var(--terracotta); animation:soundPulse 2s ease infinite; }
+  @keyframes soundPulse{ 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:0.4;transform:scale(0.8);} }
+
+  /* Theme toggle icon swap */
+  .theme-icon-sun{ display:none; }
+  .theme-icon-moon{ display:inline-block; }
+  [data-theme="dark"] .theme-icon-sun{ display:inline-block; }
+  [data-theme="dark"] .theme-icon-moon{ display:none; }
+
+  /* ====== MOBILE MENU ====== */
+  .menu-btn{
+    display:none; width:38px; height:38px; border-radius:999px;
+    border:1px solid var(--border); background:var(--accent-bg-hover);
+    align-items:center; justify-content:center; cursor:pointer;
+    transition:all 300ms ease;
+  }
+  .menu-btn:hover{ border-color:var(--terracotta); }
+  .menu-btn span{
+    display:block; width:14px; height:1px; background:var(--ink-soft);
+    position:relative; transition:all 300ms ease;
+  }
+  .menu-btn span::before, .menu-btn span::after{
+    content:''; position:absolute; left:0; width:14px; height:1px; background:var(--ink-soft);
+    transition:all 300ms ease;
+  }
+  .menu-btn span::before{ top:-5px; }
+  .menu-btn span::after{ top:5px; }
+  .menu-btn.open span{ background:transparent; }
+  .menu-btn.open span::before{ top:0; transform:rotate(45deg); }
+  .menu-btn.open span::after{ top:0; transform:rotate(-45deg); }
+
+  #mobile-menu{
+    position:fixed; top:0; left:0; right:0; z-index:48;
+    background:var(--nav-bg); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--border);
+    padding:5.5rem 1.5rem 2.5rem;
+    transform:translateY(-100%);
+    transition:transform 500ms cubic-bezier(0.22,1,0.36,1), background 600ms ease;
+  }
+  #mobile-menu.open{ transform:translateY(0); }
+  #mobile-menu a{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:1.1rem 0; font-family:'Fraunces',serif; font-size:1.5rem; font-weight:400;
+    color:var(--ink); border-bottom:1px solid var(--border-soft); text-decoration:none;
+    transition:color 300ms ease, padding-left 400ms ease;
+  }
+  #mobile-menu a:hover{ color:var(--terracotta-deep); padding-left:0.5rem; }
+  #mobile-menu a .menu-arrow{ color:var(--ink-faint); font-size:1rem; transition:transform 400ms ease; }
+  #mobile-menu a:hover .menu-arrow{ transform:translateX(6px); color:var(--terracotta); }
+
+  /* ====== FORM ====== */
+  .form-field{
+    display:block; width:100%; background:transparent; border:none;
+    border-bottom:1px solid var(--border-strong); padding:0.75rem 0;
+    font-family:'Newsreader',serif; font-size:1.125rem; font-weight:300;
+    color:var(--ink); transition:border-color 300ms ease, color 600ms ease; outline:none; border-radius:0;
+  }
+  .form-field:focus{ border-bottom-color:var(--terracotta); }
+  .form-field::placeholder{ color:var(--ink-faint); font-style:italic; }
+  .form-label{ font-size:0.7rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:0.5rem; display:block; font-family:'Newsreader',serif; transition:color 600ms ease; }
+  select.form-field{ appearance:none; -webkit-appearance:none; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' stroke='%238A857A' fill='none' stroke-width='1'/></svg>"); background-repeat:no-repeat; background-position:right 0 center; padding-right:1.5rem; }
+  [data-theme="dark"] select.form-field{ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' stroke='%237A7464' fill='none' stroke-width='1'/></svg>"); }
+  select.form-field option{ background:var(--bg); color:var(--ink); }
+
+  section{ position:relative; z-index:2; }
+
+  /* ====== NAV LINK ====== */
+  .nav-link{ position:relative; padding-bottom:2px; text-decoration:none; color:inherit; transition:color 300ms ease; }
+  .nav-link::after{ content:''; position:absolute; bottom:0; left:0; width:100%; height:1px; background:currentColor; transform:scaleX(0); transform-origin:right; transition:transform 400ms cubic-bezier(0.22,1,0.36,1); }
+  .nav-link:hover{ color:var(--terracotta-deep); }
+  .nav-link:hover::after{ transform:scaleX(1); transform-origin:left; }
+
+  /* ====== SCROLL INDICATOR ====== */
+  .scroll-indicator{ animation:scrollHint 3s ease-in-out infinite; transition:opacity 600ms ease; }
+  @keyframes scrollHint{ 0%,100%{transform:translateY(0);opacity:0.5;} 50%{transform:translateY(8px);opacity:1;} }
+
+  /* ====== WORDMARK DOT ====== */
+  .wordmark-dot{ animation:breathe 4s ease-in-out infinite; transform-origin:center; }
+  @keyframes breathe{ 0%,100%{transform:scale(1);opacity:0.7;} 50%{transform:scale(1.4);opacity:1;} }
+
+  /* ====== PRODUCT ROW ====== */
+  .product-row{ transition:background 400ms ease, border-color 600ms ease; }
+  .product-row:hover{ background:var(--accent-bg-hover); }
+
+  /* ====== ETHICAL NOTE ====== */
+  .ethical-note{ background:var(--accent-bg); border-left:2px solid var(--terracotta); padding:1.25rem 1.5rem; margin-top:1.5rem; transition:background 600ms ease, border-color 600ms ease; }
+
+  /* ====== FORM SUCCESS ====== */
+  .form-success{ background:var(--success-bg); border-left:2px solid var(--sage-deep); }
+
+  /* ====== MOBILE RESPONSIVE ====== */
+  @media (max-width:767px){
+    .nav-links-desktop{ display:none; }
+    .menu-btn{ display:flex; }
+    .pill-toggle{ padding:0.5rem; }
+    .pill-toggle .toggle-label{ display:none; }
+    .pill-toggle{ gap:0; }
+    .pill-toggle svg{ width:16px; height:16px; }
+    .hero-headline{ font-size:2.75rem; }
+    .section-headline{ font-size:2.25rem; }
+    .roadmap-mobile-stack{ display:flex; flex-direction:column; gap:0.25rem; }
+    .product-mobile{ padding:1.75rem 0; }
+  }
+
+  @media (min-width:768px){
+    .nav-links-desktop{ display:flex; }
+  }
+
+  /* ====== REDUCED MOTION ====== */
+  @media (prefers-reduced-motion: reduce){
+    .fade-up{ opacity:1; transform:none; transition:none; }
+    .scroll-indicator{ animation:none; }
+    .wordmark-dot{ animation:none; }
+    .pill-toggle.active .sound-dot{ animation:none; }
+    .kb-wrap img{ transition:none; }
+    .kb-wrap:hover img{ transform:none; }
+    .quote-cursor{ animation:none; }
+  }
+
+  /* Smooth theme transition for key surfaces */
+  nav, .roadmap-row, .product-row, .form-field, .pill-toggle, .ethical-note,
+  .roadmap-trigger, .kb-wrap, #mobile-menu, .menu-btn{
+    transition:background-color 600ms ease, border-color 600ms ease, color 600ms ease;
+  }
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="fixed top-0 left-0 right-0 z-50 px-4 sm:px-6 md:px-12 lg:px-20 py-4 md:py-5 flex items-center justify-between" style="backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); background:var(--nav-bg); border-bottom:1px solid var(--border-soft);">
+  <a href="#" class="flex items-center gap-3 flex-shrink-0">
+    <div class="w-7 h-7 rounded-full border flex items-center justify-center" style="border-color:var(--border-strong);">
+      <div class="w-1.5 h-1.5 rounded-full wordmark-dot" style="background:var(--terracotta);"></div>
+    </div>
+    <span class="font-fraunces text-lg" style="font-weight:500;">Stillpoint</span>
+  </a>
+
+  <div class="nav-links-desktop items-center gap-10 text-sm font-newsreader" style="color:var(--ink-soft);">
+    <a href="#work" class="nav-link">Work</a>
+    <a href="#studio" class="nav-link">Studio</a>
+    <a href="#roadmap" class="nav-link">Roadmap</a>
+    <a href="#access" class="nav-link">Early access</a>
+  </div>
+
+  <div class="flex items-center gap-2 md:gap-3 flex-shrink-0">
+    <button id="theme-toggle" class="pill-toggle" aria-label="Toggle light or dark">
+      <svg class="theme-icon-moon" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11.5 8.5A4.5 4.5 0 0 1 5.5 2.5a5 5 0 1 0 6 6z"/>
+      </svg>
+      <svg class="theme-icon-sun" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="7" cy="7" r="2.5"/>
+        <path d="M7 1v1.5M7 11.5V13M1 7h1.5M11.5 7H13M2.8 2.8l1 1M10.2 10.2l1 1M2.8 11.2l1-1M10.2 3.8l1-1"/>
+      </svg>
+      <span class="toggle-label" id="theme-label">Light</span>
+    </button>
+    <button id="sound-toggle" class="pill-toggle" aria-label="Toggle ambient sound">
+      <span class="sound-dot"></span>
+      <span class="toggle-label" id="sound-label">Ambient</span>
+    </button>
+    <button class="menu-btn" id="menu-toggle" aria-label="Open menu">
+      <span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div id="mobile-menu">
+  <a href="#work">Work <span class="menu-arrow">→</span></a>
+  <a href="#studio">Studio <span class="menu-arrow">→</span></a>
+  <a href="#roadmap">Roadmap <span class="menu-arrow">→</span></a>
+  <a href="#access">Early access <span class="menu-arrow">→</span></a>
+</div>
+
+<!-- Hero -->
+<section class="min-h-screen flex flex-col justify-center relative px-4 sm:px-6 md:px-12 lg:px-20 pt-28 md:pt-32 pb-20 md:pb-24">
+  <div class="sunbeam"></div>
+  <div class="relative z-10 grid md:grid-cols-12 gap-8 md:gap-12 items-center">
+    <div class="md:col-span-7">
+      <p class="eyebrow fade-up">A boutique technology studio</p>
+      <h1 class="font-fraunces mt-6 md:mt-8 leading-[0.95] fade-up delay-1 hero-headline text-5xl md:text-7xl lg:text-[5.5rem]" style="font-weight:400;">
+        Technology that<br>
+        respects <em class="italic" style="color:var(--terracotta-deep); font-weight:300;">human rhythm</em>.
+      </h1>
+      <p class="text-base md:text-xl mt-6 md:mt-10 max-w-xl fade-up delay-2 font-newsreader" style="color:var(--ink-soft); line-height:1.7;">
+        We build considered software for people who prefer depth to velocity. Quiet tools, made with care, for work that means something.
+      </p>
+      <div class="mt-8 md:mt-12 fade-up delay-3 flex flex-wrap items-center gap-x-8 gap-y-4">
+        <a href="#work" class="cta-primary">
+          See what we build <span class="arrow">→</span>
+        </a>
+        <span class="text-xs font-newsreader" style="color:var(--ink-faint);">Four tools, made slowly</span>
+      </div>
+    </div>
+    <div class="md:col-span-5 relative fade-up delay-2">
+      <div class="hero-canvas-container">
+        <canvas id="hero-canvas"></canvas>
+      </div>
+      <p class="text-xs mt-3 md:mt-4 text-right italic font-newsreader" style="color:var(--ink-faint);">Ambient study · breathes on a four-second cycle</p>
+    </div>
+  </div>
+  <div class="absolute bottom-6 md:bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 scroll-indicator" id="scroll-hint">
+    <span class="text-[0.65rem] font-newsreader" style="color:var(--ink-faint); letter-spacing:0.25em;">SCROLL GENTLY</span>
+    <span style="color:var(--ink-faint);">↓</span>
+  </div>
+</section>
+
+<!-- Manifesto -->
+<section class="py-20 md:py-32 lg:py-48 px-4 sm:px-6 md:px-12 lg:px-20">
+  <div class="max-w-5xl">
+    <p class="eyebrow fade-up">Why we exist</p>
+    <h2 class="font-fraunces mt-6 md:mt-8 section-headline text-3xl md:text-5xl lg:text-6xl leading-[1.15] fade-up delay-1" style="font-weight:400;">
+      We build slowly, <em class="italic" style="color:var(--terracotta-deep); font-weight:300;">on purpose</em>.
+    </h2>
+    <div class="mt-10 md:mt-14 grid md:grid-cols-12 gap-8">
+      <div class="md:col-span-7 md:col-start-6 fade-up delay-2">
+        <p class="text-base md:text-xl font-newsreader" style="color:var(--ink-soft); line-height:1.8;">
+          Our tools are designed to fade into the background of your day — present when needed, silent when not. No engagement metrics. No dark patterns. No growth hacks.
+        </p>
+        <p class="mt-4 md:mt-6 text-base md:text-xl font-newsreader" style="color:var(--ink-soft); line-height:1.8;">
+          Just considered software for people who prefer depth to velocity. We measure success in calm attention, not daily actives.
+        </p>
+        <div class="mt-8 md:mt-10 flex items-center gap-5">
+          <div class="flex -space-x-2">
+            <div class="w-9 h-9 rounded-full border-2" style="background:var(--sage); border-color:var(--bg);"></div>
+            <div class="w-9 h-9 rounded-full border-2" style="background:var(--terracotta); border-color:var(--bg);"></div>
+            <div class="w-9 h-9 rounded-full border-2" style="background:var(--dusk); border-color:var(--bg);"></div>
+            <div class="w-9 h-9 rounded-full border-2" style="background:var(--sand); border-color:var(--bg);"></div>
+          </div>
+          <p class="text-sm font-newsreader" style="color:var(--ink-faint); line-height:1.6;">Four of us. Three time zones.<br>One quiet practice.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Studio atmosphere -->
+<section class="py-8 md:py-12 lg:py-20 px-4 sm:px-6 md:px-12 lg:px-20">
+  <div class="max-w-7xl mx-auto">
+    <div class="grid md:grid-cols-3 gap-4 md:gap-6">
+      <div class="kb-wrap fade-up" style="aspect-ratio:3/4;">
+        <img src="https://picsum.photos/seed/stillpoint-window-light/600/800" alt="Morning light through studio windows" loading="lazy">
+      </div>
+      <div class="kb-wrap fade-up delay-1" style="aspect-ratio:3/4; margin-top:0;">
+        <img src="https://picsum.photos/seed/stillpoint-wood-desk/600/800" alt="Wooden desk with analog tools" loading="lazy">
+      </div>
+      <div class="kb-wrap fade-up delay-2" style="aspect-ratio:3/4;">
+        <img src="https://picsum.photos/seed/stillpoint-plants-corner/600/800" alt="Indoor plants by workstation" loading="lazy">
+      </div>
+    </div>
+    <p class="mt-6 md:mt-8 text-sm italic text-center font-newsreader fade-up delay-3" style="color:var(--ink-faint);">
+      The studio in Kyoto, late autumn. We work by eastern light, mostly.
+    </p>
+  </div>
+</section>
+
+<!-- Products -->
+<section id="work" class="py-20 md:py-24 lg:py-32 px-4 sm:px-6 md:px-12 lg:px-20">
+  <div class="max-w-6xl">
+    <div class="grid md:grid-cols-12 gap-8 items-end">
+      <div class="md:col-span-8">
+        <p class="eyebrow fade-up">What we make</p>
+        <h2 class="font-fraunces mt-6 md:mt-8 section-headline text-4xl md:text-6xl lg:text-7xl leading-[1.05] fade-up delay-1" style="font-weight:400;">
+          Four tools,<br>made with care.
+        </h2>
+      </div>
+      <div class="md:col-span-4 fade-up delay-2">
+        <p class="text-sm md:text-base font-newsreader" style="color:var(--ink-soft); line-height:1.7;">
+          Each tool begins as a question, not a roadmap. We ship when something is ready to be lived with — not before.
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-12 md:mt-20">
+      <!-- Marrow -->
+      <article class="product-row fade-up" style="border-top:1px solid var(--border);">
+        <div class="grid md:grid-cols-12 gap-4 md:gap-8 py-8 md:py-12 items-start product-mobile">
+          <div class="md:col-span-1 flex md:block items-center gap-3">
+            <span class="maturity-dot released"></span>
+            <span class="md:hidden text-xs font-newsreader" style="color:var(--ink-faint);">Released</span>
+          </div>
+          <div class="md:col-span-3">
+            <h3 class="font-fraunces text-xl md:text-3xl" style="font-weight:500;">Marrow</h3>
+            <p class="text-sm mt-1 font-newsreader" style="color:var(--ink-faint);">Writing environment</p>
+          </div>
+          <div class="md:col-span-6">
+            <p class="text-base md:text-lg font-newsreader" style="color:var(--ink-soft); line-height:1.7;">
+              A calm space for long-form thinking. No word count, no streaks, no AI nudges. Just you and the page, with typography that respects the eye.
+            </p>
+            <p class="text-sm mt-3 font-newsreader" style="color:var(--ink-faint);">
+              Local-first · No telemetry · v1.2 · 2,400 writers
+            </p>
+          </div>
+          <div class="md:col-span-2 md:text-right">
+            <a href="#access" class="cta-primary text-base">Visit <span class="arrow">→</span></a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Lantern -->
+      <article class="product-row fade-up" style="border-top:1px solid var(--border);">
+        <div class="grid md:grid-cols-12 gap-4 md:gap-8 py-8 md:py-12 items-start product-mobile">
+          <div class="md:col-span-1 flex md:block items-center gap-3">
+            <span class="maturity-dot testing"></span>
+            <span class="md:hidden text-xs font-newsreader" style="color:var(--ink-faint);">In testing</span>
+          </div>
+          <div class="md:col-span-3">
+            <h3 class="font-fraunces text-xl md:text-3xl" style="font-weight:500;">Lantern</h3>
+            <p class="text-sm mt-1 font-newsreader" style="color:var(--ink-faint);">Considered AI assistant</p>
+          </div>
+          <div class="md:col-span-6">
+            <p class="text-base md:text-lg font-newsreader" style="color:var(--ink-soft); line-height:1.7;">
+              An AI assistant that asks before it answers. Lantern refuses to guess when uncertain, shows its reasoning, and never optimizes for engagement.
+            </p>
+            <p class="text-sm mt-3 font-newsreader" style="color:var(--ink-faint);">
+              Source-cited · No training on user data · Closed beta
+            </p>
+          </div>
+          <div class="md:col-span-2 md:text-right">
+            <a href="#access" class="cta-primary text-base">Request <span class="arrow">→</span></a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Atlas -->
+      <article class="product-row fade-up" style="border-top:1px solid var(--border);">
+        <div class="grid md:grid-cols-12 gap-4 md:gap-8 py-8 md:py-12 items-start product-mobile">
+          <div class="md:col-span-1 flex md:block items-center gap-3">
+            <span class="maturity-dot progress"></span>
+            <span class="md:hidden text-xs font-newsreader" style="color:var(--ink-faint);">In progress</span>
+          </div>
+          <div class="md:col-span-3">
+            <h3 class="font-fraunces text-xl md:text-3xl" style="font-weight:500;">Atlas</h3>
+            <p class="text-sm mt-1 font-newsreader" style="color:var(--ink-faint);">Design system</p>
+          </div>
+          <div class="md:col-span-6">
+            <p class="text-base md:text-lg font-newsreader" style="color:var(--ink-soft); line-height:1.7;">
+              A design system built for human perception. Components tuned for reading comfort, cognitive load, and accessibility — not conversion funnels.
+            </p>
+            <p class="text-sm mt-3 font-newsreader" style="color:var(--ink-faint);">
+              WCAG AAA · No dark patterns · Free for indie use
+            </p>
+          </div>
+          <div class="md:col-span-2 md:text-right">
+            <a href="#access" class="cta-primary text-base">Preview <span class="arrow">→</span></a>
+          </div>
+        </div>
+      </article>
+
+      <!-- Tendril -->
+      <article class="product-row fade-up" style="border-top:1px solid var(--border); border-bottom:1px solid var(--border);">
+        <div class="grid md:grid-cols-12 gap-4 md:gap-8 py-8 md:py-12 items-start product-mobile">
+          <div class="md:col-span-1 flex md:block items-center gap-3">
+            <span class="maturity-dot concept"></span>
+            <span class="md:hidden text-xs font-newsreader" style="color:var(--ink-faint);">Concept</span>
+          </div>
+          <div class="md:col-span-3">
+            <h3 class="font-fraunces text-xl md:text-3xl" style="font-weight:500;">Tendril</h3>
+            <p class="text-sm mt-1 font-newsreader" style="color:var(--ink-faint);">Well-being instruments</p>
+          </div>
+          <div class="md:col-span-6">
+            <p class="text-base md:text-lg font-newsreader" style="color:var(--ink-soft); line-height:1.7;">
+              Quiet analytics for sustainable engineering pace. Surfaces patterns of overwork before they become burnout — visible only to the team, never to managers.
+            </p>
+            <p class="text-sm mt-3 font-newsreader" style="color:var(--ink-faint);">
+              Aggregate-only · Opt-in by team vote · Concept stage
+            </p>
+          </div>
+          <div class="md:col-span-2 md:text-right">
+            <a href="#access" class="cta-primary text-base">Follow <span class="arrow">→</span></a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- Team -->
+<section id="studio" class="py-20 md:py-24 lg:py-32 px-4 sm:px-6 md:px-12 lg:px-20">
+  <div class="max-w-6xl">
+    <div class="grid md:grid-cols-12 gap-8 items-end">
+      <div class="md:col-span-8">
+        <p class="eyebrow fade-up">The studio</p>
+        <h2 class="font-fraunces mt-6 md:mt-8 section-headline text-4xl md:text-6xl lg:text-7xl leading-[1.05] fade-up delay-1" style="font-weight:400;">
+          Why we build.
+        </h2>
+      </div>
+      <div class="md:col-span-4 fade-up delay-2">
+        <p class="text-sm md:text-base font-newsreader" style="color:var(--ink-soft); line-height:1.7;">
+          Hover or tap to read, slowly, why we do this work.
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-12 md:mt-20 grid md:grid-cols-2 gap-10 md:gap-16">
+      <!-- Iris -->
+      <div class="team-card fade-up">
+        <div class="kb-wrap" style="aspect-ratio:4/5;">
+          <img src="https://picsum.photos/seed/iris-tanaka-portrait/600/750" alt="Iris Tanaka at her desk" loading="lazy">
+        </div>
+        <div class="mt-5 md:mt-6">
+          <h3 class="font-fraunces text-xl md:text-2xl" style="font-weight:500;">Iris Tanaka</h3>
+          <p class="text-sm mt-1 font-newsreader" style="color:var(--ink-faint);">Founder & Engineer · Kyoto</p>
+          <p class="quote mt-5 md:mt-6 text-base md:text-lg font-newsreader" data-quote="I build because I remember the joy of a single, well-made thing — a wooden bowl, a hand-bound book, a careful letter. Software rarely feels like that. I want to change that, one small tool at a time.">
+            <span class="quote-placeholder">Hover to read why I build →</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Owen -->
+      <div class="team-card fade-up delay-1" style="margin-top:0;">
+        <div class="kb-wrap" style="aspect-ratio:4/5;">
+          <img src="https://picsum.photos/seed/owen-mbeki-portrait/600/750" alt="Owen Mbeki in the studio" loading="lazy">
+        </div>
+        <div class="mt-5 md:mt-6">
+          <h3 class="font-fraunces text-xl md:text-2xl" style="font-weight:500;">Owen Mbeki</h3>
+          <p class="text-sm mt-1 font-newsreader" style="color:var(--ink-faint);">Design Lead · Lisbon</p>
+          <p class="quote mt-5 md:mt-6 text-base md:text-lg font-newsreader" data-quote="I spent a decade making things louder, brighter, more urgent. I made notifications that interrupted meals and onboarding flows that manipulated strangers. Now I make things that ask for less attention, not more. It feels like repair.">
+            <span class="quote-placeholder">Hover to read why I build →</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Lina -->
+      <div class="team-card fade-up">
+        <div class="kb-wrap" style="aspect-ratio:4/5;">
+          <img src="https://picsum.photos/seed/lina-voss-portrait/600/750" alt="Lina Voss reading" loading="lazy">
+        </div>
+        <div class="mt-5 md:mt-6">
+          <h3 class="font-fraunces text-xl md:text-2xl" style="font-weight:500;">Lina Voss</h3>
+          <p class="text-sm mt-1 font-newsreader" style="color:var(--ink-faint);">Research & Ethics · Vermont</p>
+          <p class="quote mt-5 md:mt-6 text-base md:text-lg font-newsreader" data-quote="I build because technology should be answerable to the people it touches. If we cannot explain why a feature exists — who it serves, who it might harm — it should not ship. Every roadmap decision passes through this question, slowly.">
+            <span class="quote-placeholder">Hover to read why I build →</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Soren -->
+      <div class="team-card fade-up delay-1" style="margin-top:0;">
+        <div class="kb-wrap" style="aspect-ratio:4/5;">
+          <img src="https://picsum.photos/seed/soren-lindqvist-portrait/600/750" alt="Soren Lindqvist at work" loading="lazy">
+        </div>
+        <div class="mt-5 md:mt-6">
+          <h3 class="font-fraunces text-xl md:text-2xl" style="font-weight:500;">Soren Lindqvist</h3>
+          <p class="text-sm mt-1 font-newsreader" style="color:var(--ink-faint);">Systems Engineer · Kyoto</p>
+          <p class="quote mt-5 md:mt-6 text-base md:text-lg font-newsreader" data-quote="I build because slow software is respectful software. Every millisecond we return to a user is a small giving-back of their life. The work of performance, done well, is invisible — and that is exactly the point.">
+            <span class="quote-placeholder">Hover to read why I build →</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Roadmap -->
+<section id="roadmap" class="py-20 md:py-24 lg:py-32 px-4 sm:px-6 md:px-12 lg:px-20">
+  <div class="max-w-6xl">
+    <div class="grid md:grid-cols-12 gap-8 items-end">
+      <div class="md:col-span-8">
+        <p class="eyebrow fade-up">Where we are</p>
+        <h2 class="font-fraunces mt-6 md:mt-8 section-headline text-4xl md:text-6xl lg:text-7xl leading-[1.05] fade-up delay-1" style="font-weight:400;">
+          Roadmap,<br><em class="italic" style="color:var(--terracotta-deep); font-weight:300;">unhurried</em>.
+        </h2>
+      </div>
+      <div class="md:col-span-4 fade-up delay-2">
+        <p class="text-sm md:text-base font-newsreader" style="color:var(--ink-soft); line-height:1.7;">
+          We work in seasons, not sprints. Open any row to read the thinking behind it — and the ethical questions we're sitting with.
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-12 md:mt-20 fade-up">
+      <!-- Legend -->
+      <div class="flex flex-wrap items-center gap-4 md:gap-6 mb-6 text-xs font-newsreader" style="color:var(--ink-faint);">
+        <div class="flex items-center gap-2"><span class="maturity-dot concept"></span>Concept</div>
+        <div class="flex items-center gap-2"><span class="maturity-dot progress"></span>In progress</div>
+        <div class="flex items-center gap-2"><span class="maturity-dot testing"></span>In testing</div>
+        <div class="flex items-center gap-2"><span class="maturity-dot released"></span>Released</div>
+      </div>
+
+      <!-- Entry 1 -->
+      <div class="roadmap-row" data-expanded="false">
+        <button class="roadmap-trigger py-6 md:py-8 w-full px-2">
+          <div class="flex flex-col md:grid md:grid-cols-12 gap-1 md:gap-6 md:items-center">
+            <div class="md:col-span-2 flex items-center gap-3">
+              <span class="text-sm font-newsreader" style="color:var(--ink-faint);">Autumn 2024</span>
+              <span class="maturity-dot released"></span>
+            </div>
+            <div class="md:col-span-4 font-fraunces text-lg md:text-2xl" style="font-weight:500;">Marrow 1.0</div>
+            <div class="md:col-span-4 text-sm font-newsreader" style="color:var(--ink-soft);">First stable release of our writing environment.</div>
+            <div class="md:col-span-1 md:text-right roadmap-plus self-end md:self-auto" style="color:var(--ink-faint); font-size:1.5rem; font-weight:300;">+</div>
+          </div>
+        </button>
+        <div class="roadmap-detail">
+          <div class="pb-8 md:pb-10 grid md:grid-cols-12 gap-6 px-2">
+            <div class="md:col-start-4 md:col-span-8">
+              <p class="text-base md:text-lg font-newsreader" style="color:var(--ink-soft); line-height:1.8;">
+                Two years of refining typography, cursor behaviour, and the small feel of a writing tool. Marrow 1.0 ships with local-first storage, no telemetry, and a single feature: it stays out of your way.
+              </p>
+              <div class="ethical-note">
+                <p class="text-xs uppercase mb-2 font-newsreader" style="color:var(--terracotta-deep); letter-spacing:0.15em;">Ethical considerations</p>
+                <p class="text-sm font-newsreader" style="color:var(--ink-soft); line-height:1.7;">
+                  No telemetry by default. No AI in the editor. Documents are stored locally and never touch our servers unless the user explicitly enables sync. We do not know who writes, or what they write.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Entry 2 -->
+      <div class="roadmap-row" data-expanded="false">
+        <button class="roadmap-trigger py-6 md:py-8 w-full px-2">
+          <div class="flex flex-col md:grid md:grid-cols-12 gap-1 md:gap-6 md:items-center">
+            <div class="md:col-span-2 flex items-center gap-3">
+              <span class="text-sm font-newsreader" style="color:var(--ink-faint);">Winter 2024</span>
+              <span class="maturity-dot testing"></span>
+            </div>
+            <div class="md:col-span-4 font-fraunces text-lg md:text-2xl" style="font-weight:500;">Lantern Beta</div>
+            <div class="md:col-span-4 text-sm font-newsreader" style="color:var(--ink-soft);">Closed beta of our considered AI assistant.</div>
+            <div class="md:col-span-1 md:text-right roadmap-plus self-end md:self-auto" style="color:var(--ink-faint); font-size:1.5rem; font-weight:300;">+</div>
+          </div>
+        </button>
+        <div class="roadmap-detail">
+          <div class="pb-8 md:pb-10 grid md:grid-cols-12 gap-6 px-2">
+            <div class="md:col-start-4 md:col-span-8">
+              <p class="text-base md:text-lg font-newsreader" style="color:var(--ink-soft); line-height:1.8;">
+                Lantern cites its sources, shows uncertainty, and refuses to answer when it doesn't know. It is the opposite of a chatbot — quiet, careful, willing to be silent.
+              </p>
+              <div class="ethical-note">
+                <p class="text-xs uppercase mb-2 font-newsreader" style="color:var(--terracotta-deep); letter-spacing:0.15em;">Ethical considerations</p>
+                <p class="text-sm font-newsreader" style="color:var(--ink-soft); line-height:1.7;">
+                  Source-cited responses with confidence indicators. No training on user data, ever. Refusal to answer is treated as a feature, not a failure. No engagement optimization. No personality.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Entry 3 -->
+      <div class="roadmap-row" data-expanded="false">
+        <button class="roadmap-trigger py-6 md:py-8 w-full px-2">
+          <div class="flex flex-col md:grid md:grid-cols-12 gap-1 md:gap-6 md:items-center">
+            <div class="md:col-span-2 flex items-center gap-3">
+              <span class="text-sm font-newsreader" style="color:var(--ink-faint);">Spring 2025</span>
+              <span class="maturity-dot progress"></span>
+            </div>
+            <div class="md:col-span-4 font-fraunces text-lg md:text-2xl" style="font-weight:500;">Atlas Design System</div>
+            <div class="md:col-span-4 text-sm font-newsreader" style="color:var(--ink-soft);">Opening our internal design system publicly.</div>
+            <div class="md:col-span-1 md:text-right roadmap-plus self-end md:self-auto" style="color:var(--ink-faint); font-size:1.5rem; font-weight:300;">+</div>
+          </div>
+        </button>
+        <div class="roadmap-detail">
+          <div class="pb-8 md:pb-10 grid md:grid-cols-12 gap-6 px-2">
+            <div class="md:col-start-4 md:col-span-8">
+              <p class="text-base md:text-lg font-newsreader" style="color:var(--ink-soft); line-height:1.8;">
+                Components tuned for reading comfort, accessibility, and cognitive load. The same library we use internally, opened carefully to the public — free for independent use.
+              </p>
+              <div class="ethical-note">
+                <p class="text-xs uppercase mb-2 font-newsreader" style="color:var(--terracotta-deep); letter-spacing:0.15em;">Ethical considerations</p>
+                <p class="text-sm font-newsreader" style="color:var(--ink-soft); line-height:1.7;">
+                  WCAG AAA where possible, AA minimum. No dark patterns in any component — no manipulative defaults, no urgency cues. Free for independent makers; paid only for teams over 50. No tracking in the components themselves.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Entry 4 -->
+      <div class="roadmap-row" data-expanded="false">
+        <button class="roadmap-trigger py-6 md:py-8 w-full px-2">
+          <div class="flex flex-col md:grid md:grid-cols-12 gap-1 md:gap-6 md:items-center">
+            <div class="md:col-span-2 flex items-center gap-3">
+              <span class="text-sm font-newsreader" style="color:var(--ink-faint);">Summer 2025</span>
+              <span class="maturity-dot concept"></span>
+            </div>
+            <div class="md:col-span-4 font-fraunces text-lg md:text-2xl" style="font-weight:500;">Tendril Pilot</div>
+            <div class="md:col-span-4 text-sm font-newsreader" style="color:var(--ink-soft);">A quiet instrument for team well-being.</div>
+            <div class="md:col-span-1 md:text-right roadmap-plus self-end md:self-auto" style="color:var(--ink-faint); font-size:1.5rem; font-weight:300;">+</div>
+          </div>
+        </button>
+        <div class="roadmap-detail">
+          <div class="pb-8 md:pb-10 grid md:grid-cols-12 gap-6 px-2">
+            <div class="md:col-start-4 md:col-span-8">
+              <p class="text-base md:text-lg font-newsreader" style="color:var(--ink-soft); line-height:1.8;">
+                Surfaces patterns of overwork, fragmentation, and after-hours activity — visible only to the team itself, never to managers. A tool for collective self-awareness, not surveillance.
+              </p>
+              <div class="ethical-note">
+                <p class="text-xs uppercase mb-2 font-newsreader" style="color:var(--terracotta-deep); letter-spacing:0.15em;">Ethical considerations</p>
+                <p class="text-sm font-newsreader" style="color:var(--ink-soft); line-height:1.7;">
+                  Individual data is never visible to managers — only aggregates of five or more. Opt-in requires a team vote, not a manager decision. Data is deleted after 90 days. Tendril contractually cannot be used for performance review.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Entry 5 -->
+      <div class="roadmap-row" data-expanded="false">
+        <button class="roadmap-trigger py-6 md:py-8 w-full px-2">
+          <div class="flex flex-col md:grid md:grid-cols-12 gap-1 md:gap-6 md:items-center">
+            <div class="md:col-span-2 flex items-center gap-3">
+              <span class="text-sm font-newsreader" style="color:var(--ink-faint);">Autumn 2025</span>
+              <span class="maturity-dot concept"></span>
+            </div>
+            <div class="md:col-span-4 font-fraunces text-lg md:text-2xl" style="font-weight:500;">Stillpoint Library</div>
+            <div class="md:col-span-4 text-sm font-newsreader" style="color:var(--ink-soft);">Open-sourcing our shared infrastructure.</div>
+            <div class="md:col-span-1 md:text-right roadmap-plus self-end md:self-auto" style="color:var(--ink-faint); font-size:1.5rem; font-weight:300;">+</div>
+          </div>
+        </button>
+        <div class="roadmap-detail">
+          <div class="pb-8 md:pb-10 grid md:grid-cols-12 gap-6 px-2">
+            <div class="md:col-start-4 md:col-span-8">
+              <p class="text-base md:text-lg font-newsreader" style="color:var(--ink-soft); line-height:1.8;">
+                The sync engine, local-first storage, and typography system that power our tools — released as open source. Maintained, not abandoned.
+              </p>
+              <div class="ethical-note">
+                <p class="text-xs uppercase mb-2 font-newsreader" style="color:var(--terracotta-deep); letter-spacing:0.15em;">Ethical considerations</p>
+                <p class="text-sm font-newsreader" style="color:var(--ink-soft); line-height:1.7;">
+                  Permissive licensing (MIT or Apache 2.0). No usage tracking in the libraries. No commercial tier that limits the open-source version. Maintained by us, with a small stipend for outside contributors. Roadmap decided publicly.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Early Access -->
+<section id="access" class="py-20 md:py-24 lg:py-32 px-4 sm:px-6 md:px-12 lg:px-20">
+  <div class="max-w-3xl">
+    <p class="eyebrow fade-up">Early access</p>
+    <h2 class="font-fraunces mt-6 md:mt-8 section-headline text-4xl md:text-6xl lg:text-7xl leading-[1.05] fade-up delay-1" style="font-weight:400;">
+      Join quietly.
+    </h2>
+    <p class="mt-6 md:mt-8 text-base md:text-xl font-newsreader fade-up delay-2" style="color:var(--ink-soft); line-height:1.7;">
+      We'll write occasionally — when something is ready, not before. No spam, no urgency, no tracking. You can leave any time, and we won't ask why.
+    </p>
+
+    <form id="access-form" class="mt-12 md:mt-16 space-y-8 md:space-y-10 fade-up delay-3">
+      <div>
+        <label class="form-label">Your name <span style="text-transform:none; letter-spacing:0; color:var(--ink-faint);">(optional)</span></label>
+        <input type="text" class="form-field" placeholder="What should we call you?">
+      </div>
+      <div>
+        <label class="form-label">Where to reach you</label>
+        <input type="email" class="form-field" placeholder="you@somewhere.com" required>
+      </div>
+      <div>
+        <label class="form-label">What are you curious about?</label>
+        <select class="form-field">
+          <option>Marrow — the writing environment</option>
+          <option>Lantern — the considered AI</option>
+          <option>Atlas — the design system</option>
+          <option>Tendril — well-being instruments</option>
+          <option>Just watching, quietly</option>
+        </select>
+      </div>
+      <div class="pt-4 flex flex-wrap items-center gap-x-8 gap-y-4">
+        <button type="submit" class="cta-primary">
+          Be notified, gently <span class="arrow">→</span>
+        </button>
+        <p class="text-xs font-newsreader" style="color:var(--ink-faint);">We write about once a season. Sometimes less.</p>
+      </div>
+    </form>
+
+    <div id="form-success" class="hidden mt-10 md:mt-12 p-6 md:p-8 form-success" style="transition:background 600ms ease, border-color 600ms ease;">
+      <p class="font-fraunces text-xl" style="font-weight:500;">Thank you. We'll be in touch, quietly.</p>
+      <p class="text-sm mt-2 font-newsreader" style="color:var(--ink-soft); line-height:1.7;">No confirmation email. No welcome sequence. Just a note when there's something worth sharing.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="px-4 sm:px-6 md:px-12 lg:px-20 py-16 md:py-20" style="border-top:1px solid var(--border);">
+  <div class="max-w-6xl">
+    <div class="grid md:grid-cols-12 gap-10 md:gap-12">
+      <div class="md:col-span-5">
+        <div class="flex items-center gap-3">
+          <div class="w-7 h-7 rounded-full border flex items-center justify-center" style="border-color:var(--border-strong);">
+            <div class="w-1.5 h-1.5 rounded-full wordmark-dot" style="background:var(--terracotta);"></div>
+          </div>
+          <span class="font-fraunces text-lg" style="font-weight:500;">Stillpoint</span>
+        </div>
+        <p class="mt-5 md:mt-6 text-sm max-w-sm font-newsreader" style="color:var(--ink-soft); line-height:1.7;">
+          A boutique technology studio building considered software for people who prefer depth to velocity.
+        </p>
+        <p class="mt-4 text-xs font-newsreader" style="color:var(--ink-faint);">
+          Made slowly in Kyoto, Lisbon, and Vermont.
+        </p>
+      </div>
+      <div class="md:col-span-2">
+        <p class="text-xs uppercase mb-4 font-newsreader" style="color:var(--ink-faint); letter-spacing:0.15em;">Work</p>
+        <ul class="space-y-2 text-sm font-newsreader" style="color:var(--ink-soft);">
+          <li><a href="#work" class="nav-link">Marrow</a></li>
+          <li><a href="#work" class="nav-link">Lantern</a></li>
+          <li><a href="#work" class="nav-link">Atlas</a></li>
+          <li><a href="#work" class="nav-link">Tendril</a></li>
+        </ul>
+      </div>
+      <div class="md:col-span-2">
+        <p class="text-xs uppercase mb-4 font-newsreader" style="color:var(--ink-faint); letter-spacing:0.15em;">Studio</p>
+        <ul class="space-y-2 text-sm font-newsreader" style="color:var(--ink-soft);">
+          <li><a href="#studio" class="nav-link">Practice</a></li>
+          <li><a href="#studio" class="nav-link">Writing</a></li>
+          <li><a href="#roadmap" class="nav-link">Roadmap</a></li>
+          <li><a href="#access" class="nav-link">Contact</a></li>
+        </ul>
+      </div>
+      <div class="md:col-span-3">
+        <p class="text-xs uppercase mb-4 font-newsreader" style="color:var(--ink-faint); letter-spacing:0.15em;">Currently</p>
+        <p class="text-sm font-newsreader" style="color:var(--ink-soft); line-height:1.7;">
+          Sitting with the question of group writing. Reading slowly. The office plants are doing well.
+        </p>
+      </div>
+    </div>
+    <div class="mt-12 md:mt-16 pt-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 text-xs font-newsreader" style="border-top:1px solid var(--border-soft); color:var(--ink-faint);">
+      <p>© 2024 Stillpoint Studio. Built with care, not urgency.</p>
+      <p>Last tended: November 2024</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+// =========================================
+// THEME TOGGLE
+// =========================================
+(function(){
+  const toggle = document.getElementById('theme-toggle');
+  const label = document.getElementById('theme-label');
+
+  function updateLabel(){
+    const theme = document.documentElement.getAttribute('data-theme');
+    label.textContent = theme === 'dark' ? 'Dark' : 'Light';
+  }
+
+  updateLabel();
+
+  toggle.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme');
+    const next = current === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('stillpoint-theme', next);
+    updateLabel();
+    // Notify canvas to update colors
+    window.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+  });
+})();
+
+// =========================================
+// MOBILE MENU
+// =========================================
+(function(){
+  const btn = document.getElementById('menu-toggle');
+  const menu = document.getElementById('mobile-menu');
+
+  function toggle(open){
+    btn.classList.toggle('open', open);
+    menu.classList.toggle('open', open);
+    btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  }
+
+  btn.addEventListener('click', () => {
+    toggle(!menu.classList.contains('open'));
+  });
+
+  menu.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => toggle(false));
+  });
+
+  // Close on escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') toggle(false);
+  });
+})();
+
+// =========================================
+// HERO CANVAS — ambient breathing flow field
+// =========================================
+(function(){
+  const canvas = document.getElementById('hero-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let w = 0, h = 0, dpr = 1;
+  let particles = [];
+  const PARTICLE_COUNT = 70;
+  const startTime = performance.now();
+
+  const palettes = {
+    light: {
+      bg:'#F2EBDB', fade:'rgba(242,235,219,0.05)',
+      glow:'184,107,75', glow2:'201,154,154',
+      particles:['184,107,75','156,175,147','201,154,154','184,107,75','107,127,101']
+    },
+    dark: {
+      bg:'#1C1A17', fade:'rgba(28,26,23,0.05)',
+      glow:'217,138,98', glow2:'212,168,168',
+      particles:['217,138,98','168,192,156','212,168,168','217,138,98','143,168,133']
+    }
+  };
+
+  function currentPalette(){
+    return document.documentElement.getAttribute('data-theme') === 'dark' ? palettes.dark : palettes.light;
+  }
+
+  function resize(){
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    w = Math.max(1, rect.width);
+    h = Math.max(1, rect.height);
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.scale(dpr, dpr);
+  }
+
+  function initParticles(){
+    const pal = currentPalette();
+    const colors = pal.particles;
+    particles = [];
+    for (let i = 0; i < PARTICLE_COUNT; i++){
+      particles.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        history: [],
+        color: colors[i % colors.length],
+        speed: 0.3 + Math.random() * 0.5,
+        width: 0.5 + Math.random() * 0.7,
+      });
+    }
+  }
+
+  function flowAngle(x, y, t){
+    return Math.sin(x * 0.004 + t * 0.0003) * Math.PI
+         + Math.cos(y * 0.005 + t * 0.00025) * Math.PI * 0.8;
+  }
+
+  function draw(){
+    const pal = currentPalette();
+    const elapsed = performance.now() - startTime;
+    const breath = (Math.sin(elapsed * 2 * Math.PI / 4000) + 1) / 2;
+
+    ctx.fillStyle = pal.fade;
+    ctx.fillRect(0, 0, w, h);
+
+    const cx = w / 2;
+    const cy = h / 2;
+    const glowR = Math.max(1, 70 + breath * 35);
+    const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, glowR);
+    grad.addColorStop(0, `rgba(${pal.glow}, ${(0.10 + breath * 0.10).toFixed(3)})`);
+    grad.addColorStop(0.5, `rgba(${pal.glow2}, ${(0.04 + breath * 0.04).toFixed(3)})`);
+    grad.addColorStop(1, `rgba(${pal.glow}, 0)`);
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, glowR, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, Math.max(1, 30 + breath * 8), 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(${pal.glow}, ${(0.08 + breath * 0.06).toFixed(3)})`;
+    ctx.lineWidth = 0.6;
+    ctx.stroke();
+
+    const speedMul = 0.5 + breath * 0.7;
+    particles.forEach(p => {
+      const angle = flowAngle(p.x, p.y, elapsed * 0.06);
+      p.x += Math.cos(angle) * p.speed * speedMul;
+      p.y += Math.sin(angle) * p.speed * speedMul;
+      p.history.push({ x: p.x, y: p.y });
+      if (p.history.length > 70) p.history.shift();
+
+      if (p.history.length > 1){
+        ctx.beginPath();
+        ctx.moveTo(p.history[0].x, p.history[0].y);
+        for (let i = 1; i < p.history.length; i++){
+          ctx.lineTo(p.history[i].x, p.history[i].y);
+        }
+        const alpha = 0.10 + breath * 0.12;
+        ctx.strokeStyle = `rgba(${p.color}, ${alpha.toFixed(3)})`;
+        ctx.lineWidth = p.width;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      }
+
+      if (p.x < -30 || p.x > w + 30 || p.y < -30 || p.y > h + 30){
+        p.x = Math.random() * w;
+        p.y = Math.random() * h;
+        p.history = [];
+      }
+    });
+
+    requestAnimationFrame(draw);
+  }
+
+  function start(){
+    resize();
+    initParticles();
+    const pal = currentPalette();
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, w, h);
+    draw();
+  }
+
+  // Update canvas colors when theme changes
+  window.addEventListener('themechange', () => {
+    initParticles();
+    const pal = currentPalette();
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, w, h);
+  });
+
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      resize();
+      initParticles();
+    }, 200);
+  });
+
+  start();
+})();
+
+// =========================================
+// FADE UP ON SCROLL
+// =========================================
+(function(){
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting){
+        entry.target.classList.add('in-view');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+})();
+
+// =========================================
+// TEAM QUOTE TYPING
+// =========================================
+(function(){
+  document.querySelectorAll('.team-card').forEach(card => {
+    const quoteEl = card.querySelector('.quote');
+    if (!quoteEl) return;
+    const fullQuote = quoteEl.dataset.quote;
+    let typing = false;
+    let typed = false;
+    let interval = null;
+
+    function typeQuote(){
+      if (typing || typed) return;
+      typing = true;
+      quoteEl.innerHTML = '<span class="quote-text"></span><span class="quote-cursor"></span>';
+      const textEl = quoteEl.querySelector('.quote-text');
+      let i = 0;
+      interval = setInterval(() => {
+        if (i >= fullQuote.length){
+          clearInterval(interval);
+          typing = false;
+          typed = true;
+          setTimeout(() => {
+            const cursor = quoteEl.querySelector('.quote-cursor');
+            if (cursor) cursor.remove();
+          }, 1800);
+          return;
+        }
+        textEl.textContent += fullQuote[i];
+        i++;
+      }, 32);
+    }
+
+    card.addEventListener('mouseenter', typeQuote);
+    card.addEventListener('click', typeQuote);
+  });
+})();
+
+// =========================================
+// ROADMAP EXPAND
+// =========================================
+(function(){
+  document.querySelectorAll('.roadmap-row').forEach(row => {
+    const trigger = row.querySelector('.roadmap-trigger');
+    const detail = row.querySelector('.roadmap-detail');
+    trigger.addEventListener('click', () => {
+      const expanded = row.dataset.expanded === 'true';
+      if (expanded){
+        detail.style.maxHeight = '0px';
+        row.dataset.expanded = 'false';
+      } else {
+        detail.style.maxHeight = detail.scrollHeight + 'px';
+        row.dataset.expanded = 'true';
+      }
+    });
+  });
+})();
+
+// =========================================
+// SOUND TOGGLE + CHIME
+// =========================================
+(function(){
+  const toggle = document.getElementById('sound-toggle');
+  const label = document.getElementById('sound-label');
+  let enabled = false;
+  let chimePlayed = false;
+  let hasScrolled = false;
+  let audioCtx = null;
+
+  function playChime(){
+    if (chimePlayed) return;
+    chimePlayed = true;
+    try {
+      if (!audioCtx){
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const notes = [
+        { freq: 523.25, time: 0,    gain: 0.07 },
+        { freq: 659.25, time: 0.10, gain: 0.045 },
+        { freq: 783.99, time: 0.20, gain: 0.035 },
+      ];
+      notes.forEach(({ freq, time, gain }) => {
+        const osc = audioCtx.createOscillator();
+        const env = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        env.gain.setValueAtTime(0, now + time);
+        env.gain.linearRampToValueAtTime(gain, now + time + 0.02);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + time + 3.8);
+        osc.connect(env).connect(audioCtx.destination);
+        osc.start(now + time);
+        osc.stop(now + time + 4);
+      });
+    } catch(e){ /* silently fail */ }
+  }
+
+  toggle.addEventListener('click', () => {
+    enabled = !enabled;
+    toggle.classList.toggle('active', enabled);
+    label.textContent = enabled ? 'Sound on' : 'Ambient';
+    if (enabled && hasScrolled && !chimePlayed){
+      playChime();
+    }
+  });
+
+  window.addEventListener('scroll', () => {
+    if (!hasScrolled){
+      hasScrolled = true;
+      if (enabled && !chimePlayed){
+        playChime();
+      }
+    }
+  }, { passive: true });
+
+  const hint = document.getElementById('scroll-hint');
+  if (hint){
+    window.addEventListener('scroll', () => {
+      hint.style.opacity = Math.max(0, 1 - window.scrollY / 250);
+    }, { passive: true });
+  }
+})();
+
+// =========================================
+// FORM SUBMIT
+// =========================================
+(function(){
+  const form = document.getElementById('access-form');
+  const success = document.getElementById('form-success');
+  if (!form) return;
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    form.style.transition = 'opacity 500ms ease';
+    form.style.opacity = '0';
+    setTimeout(() => {
+      form.style.display = 'none';
+      success.classList.remove('hidden');
+      success.style.opacity = '0';
+      success.style.transition = 'opacity 600ms ease';
+      requestAnimationFrame(() => { success.style.opacity = '1'; });
+    }, 500);
+  });
+})();
+</script>
+</body>
+</html>
